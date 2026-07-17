@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El mapa hacia ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1F3A;
+    --navy-deep:#071527;
+    --parchment:#EBDBAE;
+    --parchment-dark:#D8C592;
+    --gold:#C89B3C;
+    --red:#A32638;
+    --ink:#1C140C;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--parchment);
+    font-family:'Cormorant Garamond', serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold); color:var(--ink);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6vh 6vw;
+    position:relative;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(200,155,60,0.10), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px),
+      var(--navy);
+  }
+  .compass{
+    width:120px; height:120px;
+    margin-bottom:2rem;
+    position:relative;
+    animation:sway 7s ease-in-out infinite;
+  }
+  @keyframes sway{
+    0%,100%{transform:rotate(-4deg);}
+    50%{transform:rotate(4deg);}
+  }
+  .compass svg{width:100%; height:100%; display:block;}
+  .eyebrow{
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--gold);
+    margin-bottom:1rem;
+    font-family:'Cormorant Garamond', serif;
+  }
+  h1{
+    font-family:'Pirata One', cursive;
+    font-weight:400;
+    font-size:clamp(2.6rem, 9vw, 5.2rem);
+    line-height:1.05;
+    margin:0 0 1rem;
+    color:var(--parchment);
+    text-shadow:0 2px 0 rgba(0,0,0,0.4);
+  }
+  .hero p.sub{
+    max-width:38ch;
+    font-size:1.25rem;
+    font-style:italic;
+    color:var(--parchment-dark);
+    margin:0 auto;
+  }
+  .scroll-hint{
+    margin-top:3.5rem;
+    font-size:.8rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:.8;
+    animation:bob 2s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(6px);}
+  }
+
+  /* ---------- ROUTE ---------- */
+  .route{
+    position:relative;
+    max-width:640px;
+    margin:0 auto;
+    padding:4vh 8vw 10vh;
+  }
+  .route-line{
+    position:absolute;
+    left:29px;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:repeating-linear-gradient(to bottom, var(--gold) 0 8px, transparent 8px 16px);
+    opacity:0.5;
+  }
+  .route-line .fill{
+    position:absolute;
+    left:0; top:0; width:100%;
+    height:0%;
+    background:var(--gold);
+    box-shadow:0 0 8px var(--gold);
+    transition:height 1.4s cubic-bezier(.65,0,.35,1);
+  }
+  .stop{
+    position:relative;
+    padding-left:64px;
+    margin-bottom:9vh;
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .stop.visible{opacity:1; transform:translateY(0);}
+  .stop-marker{
+    position:absolute;
+    left:16px; top:2px;
+    width:28px; height:28px;
+    border-radius:50%;
+    background:var(--navy-deep);
+    border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.85rem;
+  }
+  .stop-num{
+    font-family:'Caveat', cursive;
+    font-size:1rem;
+    color:var(--gold);
+  }
+  .stop h2{
+    font-family:'Pirata One', cursive;
+    font-weight:400;
+    font-size:1.9rem;
+    margin:0 0 .5rem;
+    color:var(--gold);
+  }
+  .stop p{
+    font-size:1.15rem;
+    line-height:1.6;
+    color:var(--parchment);
+    margin:0;
+    max-width:46ch;
+  }
+
+  /* ---------- SONG ---------- */
+  .song{
+    max-width:520px;
+    margin:0 auto;
+    padding:2vh 8vw 8vh;
+    text-align:center;
+  }
+  .song-title{
+    font-family:'Pirata One', cursive;
+    font-weight:400;
+    font-size:clamp(2.2rem, 7vw, 3rem);
+    color:var(--gold);
+    margin:.2rem 0 .1rem;
+  }
+  .song-artist{
+    font-style:italic;
+    color:var(--parchment-dark);
+    margin:0 0 1.5rem;
+  }
+  .song-embed{
+    position:relative;
+    width:100%;
+    padding-bottom:56.25%;
+    height:0;
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,0.45);
+    border:1px solid rgba(200,155,60,0.3);
+  }
+  .song-embed iframe{
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+  }
+
+  /* ---------- X MARKS THE SPOT ---------- */
+  .treasure{
+    position:relative;
+    padding:6vh 6vw 12vh;
+    text-align:center;
+    background:radial-gradient(circle at 50% 20%, rgba(163,38,56,0.12), transparent 55%);
+  }
+  .x-mark{
+    font-family:'Pirata One', cursive;
+    font-size:clamp(3rem, 12vw, 6rem);
+    color:var(--red);
+    text-shadow:0 0 24px rgba(163,38,56,0.55);
+    margin-bottom:.5rem;
+    user-select:none;
+  }
+  .treasure-caption{
+    font-style:italic;
+    color:var(--parchment-dark);
+    margin-bottom:3rem;
+  }
+
+  .envelope{
+    width:min(320px, 80vw);
+    margin:0 auto;
+    cursor:pointer;
+    position:relative;
+  }
+  .envelope-body{
+    background:var(--parchment-dark);
+    border-radius:6px;
+    height:200px;
+    position:relative;
+    box-shadow:0 18px 40px rgba(0,0,0,0.45);
+    overflow:hidden;
+  }
+  .envelope-flap{
+    position:absolute;
+    top:0; left:0; width:100%; height:100%;
+    background:var(--parchment);
+    clip-path:polygon(0 0, 50% 55%, 100% 0);
+    transform-origin:top center;
+    transition:transform .7s cubic-bezier(.65,0,.35,1);
+    border-bottom:1px solid rgba(0,0,0,0.08);
+  }
+  .envelope.open .envelope-flap{
+    transform:rotateX(180deg);
+  }
+  .seal{
+    position:absolute;
+    top:44%; left:50%;
+    transform:translate(-50%,-50%);
+    width:52px; height:52px;
+    border-radius:50%;
+    background:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 10px rgba(0,0,0,0.4), inset 0 -3px 6px rgba(0,0,0,0.25);
+    z-index:3;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .envelope.open .seal{opacity:0; transform:translate(-50%,-50%) scale(.6);}
+  .seal svg{width:26px; height:26px;}
+  .envelope-hint{
+    margin-top:1.2rem;
+    font-size:.85rem;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--gold);
+    opacity:.85;
+  }
+  .envelope.open .envelope-hint{opacity:0;}
+
+  .letter{
+    max-width:520px;
+    margin:2.5rem auto 0;
+    background:var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    padding:2.6rem 2.2rem;
+    text-align:left;
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    line-height:1.65;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity .8s ease .2s, max-height 1s ease;
+  }
+  .letter.show{
+    opacity:1;
+    max-height:900px;
+  }
+  .letter .sign{
+    display:block;
+    text-align:right;
+    margin-top:1.5rem;
+    font-size:1.6rem;
+    color:var(--red);
+  }
+
+  footer{
+    text-align:center;
+    padding:5vh 6vw 8vh;
+    font-size:.8rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--parchment-dark);
+    opacity:.6;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="compass">
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#C89B3C" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#C89B3C" stroke-width="0.6" opacity="0.6"/>
+      <g stroke="#C89B3C" stroke-width="1">
+        <line x1="50" y1="6" x2="50" y2="16"/>
+        <line x1="50" y1="84" x2="50" y2="94"/>
+        <line x1="6" y1="50" x2="16" y2="50"/>
+        <line x1="84" y1="50" x2="94" y2="50"/>
+      </g>
+      <polygon points="50,18 56,50 50,82 44,50" fill="#A32638" opacity="0.9"/>
+      <polygon points="18,50 50,44 82,50 50,56" fill="#EBDBAE" opacity="0.9"/>
+      <circle cx="50" cy="50" r="4" fill="#C89B3C"/>
+    </svg>
+  </div>
+  <p class="eyebrow">Se busca — el tesoro más grande del Grand Line</p>
+  <h1>Un mapa para<br>la niña mas bonita del mundo</h1>
+  <p class="sub">No busco el One Piece. Ya encontré algo que vale más que cualquier tesoro enterrado.</p>
+  <p class="scroll-hint">↓ sigue la ruta ↓</p>
+</section>
+
+<section class="route">
+  <div class="route-line"><div class="fill" id="routeFill"></div></div>
+
+  <div class="stop" data-stop>
+    <div class="stop-marker"><span class="stop-num">1</span></div>
+    <h2>Isla Bonita</h2>
+    <p>Eres muy bonita. Así de simple.</p>
+  </div>
+
+  <div class="stop" data-stop>
+    <div class="stop-marker"><span class="stop-num">2</span></div>
+    <h2>Bahía Inteligencia</h2>
+    <p>Y también eres muy inteligente. De esas personas que se nota que piensan las cosas.</p>
+  </div>
+
+  <div class="stop" data-stop>
+    <div class="stop-marker"><span class="stop-num">3</span></div>
+    <h2>Isla Misterio</h2>
+    <p>Todavía hay tanto de ti que no conozco, y esa es la parte que más me emociona. Como todo buen viaje en el Grand Line, lo mejor está por descubrirse.</p>
+  </div>
+</section>
+
+<section class="song">
+  <p class="eyebrow" style="text-align:center;">una canción para el viaje</p>
+  <h2 class="song-title">Wonderwall</h2>
+  <p class="song-artist">Oasis — dedicada para ti</p>
+  <div class="song-embed">
+    <iframe width="100%" height="100%" src="https://www.youtube.com/embed/bx1Bh8ZvH84" title="Oasis - Wonderwall" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+  </div>
+</section>
+
+<section class="treasure">
+  <div class="x-mark">✕</div>
+  <p class="treasure-caption">aquí está enterrado el tesoro</p>
+
+  <div class="envelope" id="envelope">
+    <div class="envelope-body">
+      <div class="envelope-flap"></div>
+      <div class="seal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#EBDBAE" stroke-width="1.6">
+          <path d="M12 3l2 4 4 .6-3 3 .7 4.4L12 13l-3.7 2-.7-4.4-3-3L8.6 7z"/>
+        </svg>
+      </div>
+    </div>
+    <p class="envelope-hint">toca para abrir</p>
+  </div>
+
+  <div class="letter" id="letter">
+    Niña bonita,<br><br>
+    Si el One Piece existe, seguro se ve como tú te ves cuando te ríes sin pensarlo.
+    No tengo tripulación, ni barco, ni mapa de verdad — solo la idea, cada vez más clara,
+    de que quiero navegar cerca de ti.<br><br>
+    No pido que seas mi nakama todavía. Solo pido la oportunidad de conocerte mejor,
+    de ver qué otras islas escondes.<br><br>
+    Con toda la intención de conquistarte,
+    <span class="sign">— Ale <3</span>
+  </div>
+</section>
+
+<footer>fin del mapa · comienzo de la aventura</footer>
+
+<script>
+  const stops = document.querySelectorAll('[data-stop]');
+  const fill = document.getElementById('routeFill');
+  const route = document.querySelector('.route');
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+      }
+    });
+    updateFill();
+  }, {threshold:0.4});
+
+  stops.forEach(s=>io.observe(s));
+
+  function updateFill(){
+    const visibleCount = document.querySelectorAll('[data-stop].visible').length;
+    const pct = (visibleCount/stops.length)*100;
+    fill.style.height = pct + '%';
+  }
+
+  window.addEventListener('scroll', updateFill, {passive:true});
+
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  envelope.addEventListener('click', ()=>{
+    envelope.classList.toggle('open');
+    letter.classList.toggle('show');
+    if(letter.classList.contains('show')){
+      setTimeout(()=>letter.scrollIntoView({behavior:'smooth', block:'center'}), 300);
+    }
+  });
+</script>
+
+</body>
+</html>
